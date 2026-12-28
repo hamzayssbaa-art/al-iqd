@@ -5,7 +5,9 @@
   --r:14px;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+html{background:#06142a}
+html,body{margin:0;padding:0;max-width:100%}
+body{overflow-x:hidden;overflow-x:clip}
 body{
   background:radial-gradient(120% 80% at 50% 0%, #0d2b55 0%, var(--bg) 60%) fixed;
   color:var(--ink);
