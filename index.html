@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>العقد · The Necklace</title>
+<meta name="description" content="العقد: نموذج فكري لنظام مالي تدويري تراه وتختبره. The Necklace: a thought model of a circular financial system you can see and test.">
+<meta name="theme-color" content="#06142a">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1 id="t-title">العقد</h1>
+    <p id="t-subtitle">نظام مالي تدويري تراه وتختبره</p>
+  </div>
+  <div class="tools">
+    <button type="button" id="btn-lang" class="chip">English</button>
+    <button type="button" id="btn-motion" class="chip" aria-pressed="false">إيقاف الحركة</button>
+  </div>
+</header>
+
+<p class="disclaimer" id="t-disclaimer" role="note"></p>
+
+<main>
+  <section class="stage" aria-label="map">
+    <nav class="levels" id="levels" aria-label="zoom"></nav>
+    <div class="mapwrap" id="mapwrap">
+      <svg id="map" role="img" aria-labelledby="map-title" preserveAspectRatio="xMidYMid meet">
+        <title id="map-title">map</title>
+      </svg>
+      <div class="badge" id="map-badge" hidden></div>
+    </div>
+    <div class="legend" id="legend" hidden></div>
+    <p class="mapnote" id="t-mapnote"></p>
+  </section>
+
+  <nav class="scenes" id="scenes" aria-label="scenes"></nav>
+
+  <section class="panel" id="panel" aria-live="polite"></section>
+
+  <div class="pager">
+    <button type="button" id="btn-prev" class="chip"></button>
+    <span id="pager-n"></span>
+    <button type="button" id="btn-next" class="chip"></button>
+  </div>
+
+  <section class="block" id="rules"></section>
+  <section class="block" id="nature"></section>
+  <section class="block" id="model"></section>
+  <section class="block" id="sources"></section>
+</main>
+
+<footer class="foot" id="t-footer"></footer>
+
+<script src="data.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
