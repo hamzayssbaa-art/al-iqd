@@ -214,8 +214,8 @@
       const pos = st.lang === "ar" ? n - 1 - i : i;
       const x = x0 + pos * (tw + gap);
       s("rect", { x: x, y: y0, width: tw, height: h, rx: 5, class: "m-tank" }, g);
-      const f = s("rect", { x: x + 2, y: y0 + h * 0.18, width: tw - 4, height: h * 0.82 - 2, rx: 3, class: "m-water m-fill",
-        style: "transform-box:fill-box;transform-origin:50% 100%;animation-delay:" + (i * 0.7) + "s" }, g);
+      const f = s("rect", { x: x + 2, y: y0 + h * 0.18, width: tw - 4, height: h * 0.82 - 2, rx: 3, class: "m-water m-fill f" + i,
+        style: "transform-box:fill-box;transform-origin:50% 100%" }, g);
       s("line", { x1: x, y1: y0 + h * 0.18, x2: x + tw, y2: y0 + h * 0.18, class: "m-cap" }, g);
       label(g, x + tw / 2, y0 + h + 16, (i + 1) + "", "gold");
       label(g, x + tw / 2, y0 + h + 31, nm(D.SECTORS[i]), tw < 48 ? "" : "big");
@@ -244,7 +244,7 @@
   function drawSector(g, W, H) {
     const tw = Math.min(170, W * 0.42), th = H - 70, x = (W - tw) / 2, y = 36;
     s("rect", { x: x, y: y, width: tw, height: th, rx: 10, class: "m-tank" }, g);
-    s("rect", { x: x + 3, y: y + th * 0.2, width: tw - 6, height: th * 0.8 - 3, rx: 7, class: "m-water m-fill",
+    s("rect", { x: x + 3, y: y + th * 0.2, width: tw - 6, height: th * 0.8 - 3, rx: 7, class: "m-water m-fill f9",
       style: "transform-box:fill-box;transform-origin:50% 100%" }, g);
     s("line", { x1: x - 14, y1: y + th * 0.2, x2: x + tw + 14, y2: y + th * 0.2, class: "m-cap" }, g);
     label(g, x - 18, y + th * 0.2 + 4, T().sixMonths, "gold", "end");

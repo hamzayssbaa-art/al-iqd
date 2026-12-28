@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>al-iqd phone frames</title>
+<link rel="icon" href="data:,">
+<style>body{background:#222;color:#eee;font:13px system-ui;margin:8px}iframe{border:1px solid #888;background:#000;vertical-align:top;margin:0 8px 8px 0}pre{white-space:pre-wrap}</style>
+</head><body>
+<div id="frames"></div>
+<pre id="out">running…</pre>
+<script>
+"use strict";
+// Loads the site in phone-sized frames, walks every scene in both languages,
+// and reports sideways overflow and script errors. Usage: frames.html?lang=ar&s=3
+const q = new URLSearchParams(location.search);
+const sizes = [[390, 780], [360, 620]];
+const out = [], F = document.getElementById("frames");
+const frames = sizes.map(([w, h]) => { const f = document.createElement("iframe"); f.width = w; f.height = h; F.appendChild(f); return f; });
+function load(f, hash) {
+  return new Promise((res) => {
+    f.onload = () => {
+      const errs = [];
+      f.contentWindow.addEventListener("error", (e) => errs.push(e.message));
+      setTimeout(() => res(errs), 350);
+    };
+    f.src = "../index.html?r=" + Math.random() + "#" + hash;
+  });
+}
+(async () => {
+  for (const lang of ["ar", "en"]) for (let s = 1; s <= 8; s++) for (let i = 0; i < frames.length; i++) {
+    const f = frames[i];
+    const errs = await load(f, "lang=" + lang + "&s=" + s);
+    const d = f.contentDocument.documentElement;
+    const over = d.scrollWidth - d.clientWidth;
+    const wide = [...f.contentDocument.querySelectorAll("body *")].filter((e) => { const r = e.getBoundingClientRect(); return r.right > d.clientWidth + 1 || r.left < -1; }).map((e) => e.tagName + "." + (e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className)).slice(0, 4);
+    out.push(`${sizes[i].join("x")} ${lang} s${s}: overflow=${over}px ${wide.length ? "outside: " + wide.join(", ") : ""} ${errs.length ? "ERR " + errs.join(" | ") : ""}`);
+  }
+  document.getElementById("out").textContent = out.join("\n");
+  const lang = q.get("lang") || "ar", s = q.get("s") || "1";
+  for (const f of frames) await load(f, "lang=" + lang + "&s=" + s);
+})();
+</script>
+</body></html>

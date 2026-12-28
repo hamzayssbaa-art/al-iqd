@@ -96,9 +96,24 @@ main{max-width:980px;margin:0 auto;padding:0 12px}
 .m-cap{stroke:var(--gold);stroke-width:1.2;stroke-dasharray:3 3}
 .anim .m-flow{animation:flow 2.6s linear infinite}
 .anim .m-line.proposal{animation:flow 3.5s linear infinite}
-.anim .m-fill{animation:fill 7s ease-in-out infinite}
 @keyframes flow{to{stroke-dashoffset:-32}}
-@keyframes fill{0%{transform:scaleY(0)}60%,100%{transform:scaleY(1)}}
 .anim .m-glow{animation:glow 3s ease-in-out infinite}
 @keyframes glow{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* tanks fill one after another, water first, then all empty together */
+.anim .m-fill.f0{animation:fill0 10s ease-in-out infinite}
+@keyframes fill0{0%,0%{transform:scaleY(0)}10%,92%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+.anim .m-fill.f1{animation:fill1 10s ease-in-out infinite}
+@keyframes fill1{0%,10%{transform:scaleY(0)}20%,92%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+.anim .m-fill.f2{animation:fill2 10s ease-in-out infinite}
+@keyframes fill2{0%,20%{transform:scaleY(0)}30%,92%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+.anim .m-fill.f3{animation:fill3 10s ease-in-out infinite}
+@keyframes fill3{0%,30%{transform:scaleY(0)}40%,92%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+.anim .m-fill.f4{animation:fill4 10s ease-in-out infinite}
+@keyframes fill4{0%,40%{transform:scaleY(0)}50%,92%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+.anim .m-fill.f5{animation:fill5 10s ease-in-out infinite}
+@keyframes fill5{0%,50%{transform:scaleY(0)}60%,92%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+.anim .m-fill.f6{animation:fill6 10s ease-in-out infinite}
+@keyframes fill6{0%,60%{transform:scaleY(0)}70%,92%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+.anim .m-fill.f9{animation:fill0 10s ease-in-out infinite}
