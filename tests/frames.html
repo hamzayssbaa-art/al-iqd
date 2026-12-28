@@ -13,20 +13,21 @@ const q = new URLSearchParams(location.search);
 const sizes = [[390, 780], [360, 620]];
 const out = [], F = document.getElementById("frames");
 const frames = sizes.map(([w, h]) => { const f = document.createElement("iframe"); f.width = w; f.height = h; F.appendChild(f); return f; });
-function load(f, hash) {
+function load(f, hash, wait) {
   return new Promise((res) => {
     f.onload = () => {
       const errs = [];
       f.contentWindow.addEventListener("error", (e) => errs.push(e.message));
-      setTimeout(() => res(errs), 350);
+      setTimeout(() => res(errs), wait || 400);
     };
     f.src = "../index.html?r=" + Math.random() + "#" + hash;
   });
 }
 (async () => {
-  for (const lang of ["ar", "en"]) for (let s = 1; s <= 8; s++) for (let i = 0; i < frames.length; i++) {
+  const only = q.get("check") !== "0";
+  if (only) for (const lang of ["ar", "en"]) for (let s = 1; s <= 8; s++) for (let i = 0; i < frames.length; i++) {
     const f = frames[i];
-    const errs = await load(f, "lang=" + lang + "&s=" + s);
+    const errs = await load(f, "lang=" + lang + "&s=" + s, s <= 2 || s === 5 ? 9000 : 400);
     const d = f.contentDocument.documentElement;
     const over = d.scrollWidth - d.clientWidth;
     const wide = [...f.contentDocument.querySelectorAll("body *")].filter((e) => { const r = e.getBoundingClientRect(); return r.right > d.clientWidth + 1 || r.left < -1; }).map((e) => e.tagName + "." + (e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className)).slice(0, 4);
@@ -34,7 +35,8 @@ function load(f, hash) {
   }
   document.getElementById("out").textContent = out.join("\n");
   const lang = q.get("lang") || "ar", s = q.get("s") || "1";
-  for (const f of frames) await load(f, "lang=" + lang + "&s=" + s);
+  await Promise.all(frames.map((f) => load(f, "lang=" + lang + "&s=" + s, 9000)));
+  document.getElementById("out").textContent += "\nshown: lang=" + lang + " s=" + s;
 })();
 </script>
 </body></html>
