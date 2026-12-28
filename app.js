@@ -121,6 +121,7 @@
   }
 
   function drawWorld(g, W, H) {
+    if (W < 560) return drawWorldRing(g, W, H);
     const beads = ringOrder();
     const P = fitter(beads.map((b) => [b.la, b.lo]).concat([[62, -125], [-40, 160]]), W, H, 16, 1);
     const pts = beads.map((b) => P(b.la, b.lo));
@@ -144,6 +145,28 @@
       if (W > 520) label(g, cx, cy - 12, nm(gr), "gold");
     });
     const a = P(36.75, 3.06); label(g, a[0], a[1] - 9, st.lang === "ar" ? "الجزائر" : "Algeria", "big");
+  }
+
+  // phones: the same 49 beads as a symbolic necklace, seven clusters of seven
+  function drawWorldRing(g, W, H) {
+    const order = ["g1", "g2", "g3", "g4", "g5", "g7", "g6"];
+    const cx = W / 2, cy = H / 2 + 6, R = Math.min(W, H) * 0.33, r = Math.min(W, H) * 0.075;
+    const pts = [], meta = [];
+    order.forEach((gid, gi) => {
+      const gr = D.GROUPS.find((x) => x.id === gid);
+      const a = -Math.PI / 2 + gi * 2 * Math.PI / 7, gx = cx + R * Math.cos(a), gy = cy + R * Math.sin(a);
+      gr.beads.forEach((b, bi) => {
+        const t = a + Math.PI + (bi - 3) * 0.55;            // beads on an arc that follows the ring
+        pts.push([gx + r * Math.cos(t + Math.PI), gy + r * Math.sin(t + Math.PI)]);
+        meta.push({ first: gid === "g1" && bi === 0 });
+      });
+      // group number, matching the numbered list of groups in scene 4
+      const rr = R + r + 12, lx = cx + rr * Math.cos(a), ly = cy + rr * Math.sin(a) + 5;
+      label(g, lx, ly, gid.slice(1), "gold big");
+    });
+    const ring = pts.concat([pts[0]]);
+    polyline(g, ring, "m-ring"); polyline(g, ring, "m-flow");
+    pts.forEach((p, i) => s("circle", { cx: p[0], cy: p[1], r: meta[i].first ? 5.5 : 3.6, class: "m-bead" + (meta[i].first ? " first" : "") }, g));
   }
 
   function drawRegion(g, W, H) {
