@@ -8,5 +8,5 @@ A bilingual thought model of a circular financial system you can see and test in
 
 - HTML, CSS and JavaScript only. No libraries, no server, no storage, no tracking, no outside requests.
 - `data.js`: map beads, rail lines and their dated sources. `i18n.js`: all words (Arabic first). `app.js`: page logic.
-- `model.js` + `model-worker.js`: the necklace model runs in a Web Worker with a fixed seed. `model.js` is empty until `necklace_model.py` is ported line for line; the page shows no model numbers until then.
+- `model.js` + `model-worker.js`: a line-for-line port of `necklace_model.py`, run in a Web Worker with fixed seeds 0–39. Only the random generator differs from numpy; see `tests/compare/COMPARE.md` for how the port was checked.
 - Every real-world fact on the page links to a dated source.

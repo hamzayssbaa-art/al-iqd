@@ -8,7 +8,9 @@
   const LEVELS = ["world", "region", "algeria", "city", "sector"];
   const reduceQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
 
-  const st = { lang: "ar", scene: 0, level: "city", motion: !reduceQuery.matches, proposals: false, model: { status: "loading" } };
+  const st = { lang: "ar", scene: 0, level: "city", motion: !reduceQuery.matches, proposals: false, scen: "normal", model: { status: "loading", done: 0, of: 40 } };
+  const MODES = ["none", "own", "hub", "web"];
+  const pct = (x) => x.toFixed(2) + "%";
 
   // ---------- hash state (no storage) ----------
   function readHash() {
@@ -259,10 +261,42 @@
     box.appendChild(el("h3", { text: T().modelBox }));
     const m = st.model;
     let txt = T().modelPending;
-    if (m.status === "loading") txt = T().modelRunning;
+    if (m.status === "loading") txt = T().modelProgress.replace("{d}", m.done || 0).replace("{n}", m.of || 40);
+    else if (m.status === "ready") txt = T().modelReady;
     else if (m.status === "error") txt = T().modelError + m.message;
     box.appendChild(el("p", { text: txt }));
     return box;
+  }
+  const R = () => (st.model.status === "ready" ? st.model.results : null);
+  function miniTable(lead, rows) {
+    const f = el("div", { class: "modelbox" });
+    f.appendChild(el("p", { text: lead }));
+    f.appendChild(el("div", { class: "bars" }, rows.map(([name, v, max]) => {
+      const tr = el("div", { class: "track", role: "img", "aria-label": name + ": " + pct(v) });
+      tr.appendChild(el("div", { class: "take", style: "width:" + Math.max(0.5, v / max * 100) + "%" }));
+      return el("div", { class: "bar wide" }, [el("span", { text: name }), el("div", { class: "barval" }, [tr, el("b", { text: pct(v) })])]);
+    })));
+    return f;
+  }
+  function scenarioView(P) {
+    const res = R();
+    const r1 = el("div", { class: "row" });
+    Object.keys(T().scen).forEach((k) => r1.appendChild(el("button", Object.assign({ type: "button", class: "chip" + (st.scen === k ? " on" : ""),
+      "aria-pressed": String(st.scen === k), text: T().scen[k], onclick: () => { st.scen = k; renderPanel(); } }, res ? {} : { disabled: "" }))));
+    P.appendChild(r1);
+    if (!res) { P.appendChild(modelBox()); return; }
+    const cur = res[st.scen];
+    const tbl = el("table", { class: "tbl num" });
+    tbl.appendChild(el("thead", {}, [el("tr", {}, [el("th", { text: "" })].concat(MODES.map((k) => el("th", { text: T().systems[k === "own" ? "local" : k === "hub" ? "center" : k === "web" ? "seven" : "none"] }))))]));
+    tbl.appendChild(el("tbody", {}, T().metrics.map((mname, i) => el("tr", {}, [el("th", { text: mname })].concat(MODES.map((k) => el("td", { text: pct(cur[k][i]) })))))));
+    P.appendChild(tbl);
+    const max = Math.max.apply(null, MODES.map((k) => cur[k][0])) || 1;
+    P.appendChild(miniTable(T().metrics[0] + ":", MODES.map((k) => [T().systems[k === "own" ? "local" : k === "hub" ? "center" : k === "web" ? "seven" : "none"], cur[k][0], max])));
+    const help = cur.own[0] - cur.web[0];
+    P.appendChild(el("p", { class: Math.abs(help) < 0.005 ? "warn" : "", text: Math.abs(help) < 0.005 ? T().noHelp : T().helped + help.toFixed(2) + " " + T().points }));
+    P.appendChild(el("p", { class: "mapnote", text: T().metricsNote }));
+    P.appendChild(el("p", { class: "mapnote", text: T().droughtNote }));
+    P.appendChild(modelBox());
   }
   function renderPanel() {
     const sc = T().scenes[st.scene], P = $("panel"); P.innerHTML = "";
@@ -272,9 +306,15 @@
     if (n === 0) {
       P.appendChild(el("p", { text: T().tanksOrder + ":" }));
       P.appendChild(el("ol", {}, D.SECTORS.map((x) => el("li", { text: nm(x) }))));
-      P.appendChild(modelBox());
+      const res = R();
+      if (res) { const n0 = res.normal; P.appendChild(miniTable(T().s1lead, [[T().s1model[0], n0.none[0], n0.none[0]], [T().s1model[1], n0.own[0], n0.none[0]]])); }
+      else P.appendChild(modelBox());
+      P.appendChild(el("p", { class: "mapnote", text: T().s1honest }));
     } else if (n === 1) {
-      P.appendChild(modelBox());
+      const res = R();
+      if (res) { const n0 = res.normal; P.appendChild(miniTable(T().s2lead, [[T().s2rows[0], n0.own[0], n0.own[0]], [T().s2rows[1], n0.web[0], n0.own[0]]])); }
+      else P.appendChild(modelBox());
+      P.appendChild(el("p", { class: "mapnote", text: T().s2honest }));
     } else if (n === 2) {
       const row = el("div", { class: "row" });
       row.appendChild(el("button", { type: "button", class: "chip" + (st.proposals ? " on" : ""), "aria-pressed": String(st.proposals),
@@ -293,16 +333,7 @@
         document.createTextNode(gr.beads.map((b) => (st.lang === "ar" ? b[0] : b[1])).join(st.lang === "ar" ? "، " : ", "))]))));
       P.appendChild(el("span", { class: "tag", text: T().sample }));
     } else if (n === 4) {
-      const ready = st.model.status === "ready";
-      const r1 = el("div", { class: "row" });
-      Object.keys(T().shocks).forEach((k) => r1.appendChild(el("button", Object.assign({ type: "button", class: "chip", text: T().shocks[k] }, ready ? {} : { disabled: "" }))));
-      P.appendChild(r1);
-      const tbl = el("table", { class: "tbl" });
-      tbl.appendChild(el("thead", {}, [el("tr", {}, Object.keys(T().systems).map((k) => el("th", { text: T().systems[k] })))]));
-      tbl.appendChild(el("tbody", {}, [el("tr", {}, Object.keys(T().systems).map(() => el("td", { text: "—" })))]));
-      P.appendChild(tbl);
-      if (!ready) P.appendChild(el("p", { class: "mapnote", text: T().shocksWait }));
-      P.appendChild(modelBox());
+      scenarioView(P);
     } else if (n === 5) {
       P.appendChild(el("div", { class: "cards" }, T().layers.map((l) => el("div", { class: "card " + l.c }, [el("h3", { text: l.h }), el("p", { text: l.p })]))));
     } else if (n === 6) {
@@ -348,6 +379,9 @@
     const M = $("model"); M.innerHTML = "";
     M.appendChild(el("h2", { text: T().modelTitle }));
     M.appendChild(el("ul", {}, T().modelRules.map((r) => el("li", { text: r }))));
+    M.appendChild(el("ol", {}, T().modelRulesPlain.map((r) => el("li", { text: r }))));
+    M.appendChild(el("h3", { text: T().checkTitle }));
+    T().checkText.forEach((t) => M.appendChild(el("p", { text: t })));
     M.appendChild(modelBox());
 
     const S = $("sources"); S.innerHTML = "";
@@ -393,9 +427,13 @@
   function startModel() {
     let w;
     try { w = new Worker("model-worker.js"); } catch (e) { st.model = { status: "error", message: String(e.message || e) }; return; }
-    w.onmessage = (ev) => { st.model = ev.data; renderPanel(); renderBlocks(); };
+    w.onmessage = (ev) => {
+      const d = ev.data;
+      if (d.status === "loading") { st.model = { status: "loading", done: d.done, of: d.of }; document.querySelectorAll(".modelbox p:last-child").forEach((p) => { if (p.parentNode.querySelector("h3")) p.textContent = T().modelProgress.replace("{d}", d.done).replace("{n}", d.of); }); return; }
+      st.model = d; renderPanel(); renderBlocks();
+    };
     w.onerror = (ev) => { ev.preventDefault(); st.model = { status: "error", message: ev.message || "worker" }; renderPanel(); renderBlocks(); };
-    w.postMessage({ cmd: "status" });
+    w.postMessage({ cmd: "all" });
   }
 
   // ---------- events ----------
