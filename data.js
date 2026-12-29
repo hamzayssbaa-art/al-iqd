@@ -37,9 +37,24 @@ window.IQD_DATA = (function () {
       pub: "Dzair Tube", date: "2026-04-20",
       title: "Algeria sets 2028 launch for Algiers–Tamanrasset railway",
       url: "https://www.dzair-tube.dz/en/algeria-sets-2028-launch-for-algiers-tamanrasset-railway-as-strategic-southern-corridor-advances/"
+    },
+    s_wheat: {
+      pub: "USDA Foreign Agricultural Service", date: "2026-12",
+      title: "Grain: World Markets and Trade, December 2026 (Algeria wheat: ending stocks 5,156, consumption 12,575 thousand tonnes, 2026/27)",
+      url: "https://apps.fas.usda.gov/psdonline/circulars/2026/12/grain.pdf"
+    },
+    s_water_tsa: {
+      pub: "TSA", date: "2026-12-23",
+      title: "Dessalement, transferts, barrages : l'Algérie mobilise 894 milliards de dinars pour l'eau (dams about 47% at end 2026; 19 plants, 3.6 million m³/day)",
+      url: "https://www.tsa-algerie.com/dessalement-transferts-barrages-lalgerie-mobilise-894-milliards-de-dinars-pour-leau/"
+    },
+    s_desal_share: {
+      pub: "Algérie Eco", date: "2026-04-06",
+      title: "Algérie : Le dessalement couvre 42 % des besoins en eau potable",
+      url: "https://algerie-eco.com/2026/04/06/algerie-le-dessalement-couvre-42-des-besoins-en-eau-potable/"
     }
   };
-  const CHECKED = "2026-12-28"; // date the sources were read
+  const CHECKED = "2026-12-29"; // date the sources were last read
 
   // Algeria: places used by the lines (lat, lon, approx).
   const DZ = {
@@ -150,5 +165,7 @@ window.IQD_DATA = (function () {
     { id: "transport", ar: "النقل", en: "Transport", icon: "⇄" }
   ];
 
-  return { SOURCES, CHECKED, DZ, LINES, PROPOSALS, GROUPS, SECTORS };
+  // real national figures for the Algeria bead (see SOURCES); months = ending stocks / (consumption / 12)
+  const REAL = { wheatEnd: 5156, wheatUse: 12575, wheatTarget: 6, damsPct: 47, desalShare: 42, desalFlow: 3.6 };
+  return { REAL, SOURCES, CHECKED, DZ, LINES, PROPOSALS, GROUPS, SECTORS };
 })();
